@@ -1,0 +1,83 @@
+{
+  "satiety_eat_below": 40,
+  "snack_satiety": 14,
+  "meal_satiety": 28,
+  "pat_mood": 8,
+  "snack_cooldown_sec": 15,
+  "reserve_timeout_sec": 30,
+  "cook_only_if_food_below": 2,
+  "font_lock": "勤力懶散黐人煮嘿灶的田乎碗拿釋",
+  "role_weights": {
+    "gardener": {"tend_bed": 80, "carry_to_crate": 70, "cook": 25, "wander": 10},
+    "cook": {"crate_to_stove": 80, "tend_bed": 20, "wander": 15},
+    "free": {"fill_food": 70, "fill_raw": 65, "wander": 25}
+  },
+  "personalities": {
+    "diligent": {
+      "start_delay": 0.4,
+      "work_sec": 1.5,
+      "eat_sec": 1.6,
+      "wander_bias": 0.08,
+      "sleep_sec": 1.2
+    },
+    "lazy": {
+      "start_delay": 3.2,
+      "work_sec": 2.8,
+      "eat_sec": 2.2,
+      "wander_bias": 0.62,
+      "sleep_sec": 3.0
+    },
+    "clingy": {
+      "start_delay": 1.0,
+      "work_sec": 1.8,
+      "eat_sec": 1.6,
+      "wander_bias": 0.35,
+      "sleep_sec": 1.6,
+      "near_people": 18
+    }
+  },
+  "pets": [
+    {
+      "id": "guang",
+      "name": "小光",
+      "tint": [1.0, 0.92, 0.55],
+      "traits": ["diligent"],
+      "role": "gardener",
+      "satiety": 78,
+      "mood": 70,
+      "stamina": 84,
+      "parents_ids": [],
+      "age_stage": "幼年",
+      "generation": 1,
+      "lane": -8
+    },
+    {
+      "id": "nuan",
+      "name": "小暖",
+      "tint": [1.0, 0.72, 0.62],
+      "traits": ["lazy"],
+      "role": "cook",
+      "satiety": 22,
+      "mood": 60,
+      "stamina": 58,
+      "parents_ids": [],
+      "age_stage": "幼年",
+      "generation": 1,
+      "lane": 0
+    },
+    {
+      "id": "you",
+      "name": "小悠",
+      "tint": [0.75, 0.88, 1.0],
+      "traits": ["clingy"],
+      "role": "free",
+      "satiety": 66,
+      "mood": 80,
+      "stamina": 72,
+      "parents_ids": [],
+      "age_stage": "幼年",
+      "generation": 1,
+      "lane": 8
+    }
+  ]
+}

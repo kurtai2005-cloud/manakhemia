@@ -233,6 +233,25 @@ func play(hook: Variant, actor: Object = null) -> Dictionary:
 	return rec
 
 
+func attenuate_last(db: float) -> void:
+	if _sfx_pool.is_empty():
+		return
+	var p: AudioStreamPlayer = _sfx_pool[(_pool_i - 1) % _sfx_pool.size()]
+	if p:
+		p.volume_db = db
+
+
+func tune_last(bus: String, pitch: float, db: float) -> void:
+	if _sfx_pool.is_empty():
+		return
+	var p: AudioStreamPlayer = _sfx_pool[(_pool_i - 1) % _sfx_pool.size()]
+	if p == null:
+		return
+	p.bus = bus
+	p.pitch_scale = pitch
+	p.volume_db = db
+
+
 func _on_sfx_cue(clip: String, hook: String, _frame: int, actor: Object = null) -> void:
 	# 只播正在做呢個動作嘅嗰隻（actor）；冇 actor 就唔當團絨誤播
 	if hook == "" or hook == "null":
