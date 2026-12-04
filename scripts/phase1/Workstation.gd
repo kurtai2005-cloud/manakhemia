@@ -6,6 +6,7 @@ extends Node3D
 var station_id := ""
 var kind := ""
 var reserved_by := ""
+var reserved_since := 0.0
 var focus_point := Vector3.ZERO
 var interaction_point := Vector3.ZERO
 
@@ -23,6 +24,7 @@ func reserve(pet_id: String) -> bool:
 	if reserved_by != "" and reserved_by != pet_id:
 		return false
 	reserved_by = pet_id
+	reserved_since = Time.get_ticks_msec() / 1000.0
 	var town := get_node_or_null("/root/CommunityManager")
 	if town:
 		town.call("note_reserve", station_id, pet_id, "reserve")

@@ -3,6 +3,15 @@
   "snack_satiety": 14,
   "meal_satiety": 28,
   "pat_mood": 8,
+  "snack_cooldown_sec": 15,
+  "reserve_timeout_sec": 30,
+  "cook_only_if_food_below": 2,
+  "font_lock": "勤力懶散黐人煮嘿灶的田乎碗拿釋",
+  "role_weights": {
+    "gardener": {"tend_bed": 80, "carry_to_crate": 70, "cook": 25, "wander": 10},
+    "cook": {"crate_to_stove": 80, "tend_bed": 20, "wander": 15},
+    "free": {"fill_food": 70, "fill_raw": 65, "wander": 25}
+  },
   "personalities": {
     "diligent": {
       "start_delay": 0.4,

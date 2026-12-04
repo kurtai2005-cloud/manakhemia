@@ -19,6 +19,7 @@ static func ensure(state: Dictionary) -> Dictionary:
 		if not row.has("stats"):
 			row["stats"] = {"力量": 1, "身手": 1, "耐力": 1, "exp": 0, "lv": 1}
 		reg[key] = row
+	_migrate_r16(reg)
 	state["pet_registry"] = reg
 	return reg
 
@@ -105,6 +106,43 @@ static func _id_list(value: Variant) -> Array:
 				continue
 			out.append(str(item))
 	return out
+
+
+static func _migrate_r16(reg: Dictionary) -> void:
+	if reg.has("tuanrong"):
+		var row: Dictionary = reg["tuanrong"]
+		if not row.has("role"):
+			row["role"] = "free"
+		if not row.has("traits"):
+			row["traits"] = ["clingy"]
+		reg["tuanrong"] = row
+	if reg.size() >= 3:
+		return
+	for spec in [
+		{"id": "guang", "name": "小光", "role": "gardener", "traits": ["diligent"], "satiety": 78},
+		{"id": "nuan", "name": "小暖", "role": "cook", "traits": ["lazy"], "satiety": 22},
+		{"id": "you", "name": "小悠", "role": "free", "traits": ["clingy"], "satiety": 66},
+	]:
+		var pid := str(spec["id"])
+		if reg.has(pid):
+			continue
+		reg[pid] = {
+			"id": pid,
+			"name": spec["name"],
+			"species_id": "baby",
+			"stage": "baby",
+			"generation": 1,
+			"parent_ids": [],
+			"children_ids": [],
+			"partner_id": "",
+			"fused_from_ids": [],
+			"status": "idle",
+			"role": spec["role"],
+			"traits": spec["traits"],
+			"care": {"飽食": spec["satiety"], "心情": 70, "親密": 40, "體力": 80},
+			"stats": {"力量": 1, "身手": 1, "耐力": 1, "exp": 0, "lv": 1},
+			"zone_id": "garden",
+		}
 
 
 static func _from_legacy(state: Dictionary) -> Dictionary:

@@ -498,6 +498,10 @@ func _place_emote() -> void:
 
 
 func _on_name() -> void:
+	var town := get_node_or_null("/root/CommunityManager")
+	if town and bool(town.get("running")):
+		town.call("cycle_focus")
+		return
 	_call("open_info")
 
 

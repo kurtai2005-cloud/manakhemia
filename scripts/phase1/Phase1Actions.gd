@@ -233,6 +233,8 @@ func begin_pet(id: String, body: Node3D, kind: String, dest: Vector3, _focus: Ve
 	r.run_len = _length(r.path)
 	var wobble := fposmod(r.run_len * 0.17 + jitter, 1.0)
 	r.speed = (38.0 + wobble * 4.0) if r.run_len <= 90.0 else (58.0 + wobble * 10.0)
+	if body.get("speed_mul") != null:
+		r.speed *= clampf(float(body.get("speed_mul")), 0.25, 1.0)
 	print("RUN pet=", id, " kind=", kind, " len=", snappedf(r.run_len, 0.1), " speed=", snappedf(r.speed, 0.1), " lane=", snappedf(lane, 0.1))
 
 

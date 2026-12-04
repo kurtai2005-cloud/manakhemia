@@ -25,13 +25,8 @@ if [[ ! -x "$GODOT" ]]; then
 fi
 
 if [[ ! -f "$KS" ]]; then
-  keytool -genkeypair -v \
-    -keystore "$KS" \
-    -storepass android \
-    -keypass android \
-    -alias androiddebugkey \
-    -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=VC27 Debug, OU=VC27, O=VC27, L=HK, ST=HK, C=HK"
+  echo "BLOCKED: r15 debug keystore missing at $KS. Refusing to generate a new key." >&2
+  exit 4
 fi
 
 CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/godot"

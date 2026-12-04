@@ -12,6 +12,7 @@ var clock_min := 8.0 * 60.0
 var selected: PetAgent
 var reserve_log: Array = []
 var _card_t := 0.0
+var _focus_i := -1
 var _world: Node
 
 
@@ -21,8 +22,11 @@ func bind(phase1: Node) -> void:
 	running = true
 	_world = phase1.get("world")
 	doc = _load()
+	if Sim:
+		Phase1Registry.ensure(Sim.state)
 	_make_stations()
 	_make_pets()
+	food = 2
 	var actions: Node = phase1.get("actions")
 	if actions and actions.has_signal("pet_arrived") and not actions.is_connected("pet_arrived", _on_arrived):
 		actions.connect("pet_arrived", _on_arrived)
@@ -32,6 +36,7 @@ func _process(dt: float) -> void:
 	if not running:
 		return
 	clock_min += dt * 0.35
+	_expire_reserves()
 	_card_t += dt
 	if _card_t > 0.5 and selected:
 		_card_t = 0.0
@@ -100,15 +105,23 @@ func reserve_conflict() -> bool:
 
 
 func select(pet: PetAgent) -> void:
+	if pet and pet.has_method("on_interrupt"):
+		pet.on_interrupt(true)
 	selected = pet
 	var hud: Node = _hud()
 	if hud and hud.has_method("show_pet_card"):
 		hud.call("show_pet_card", pet)
+	if AudioManager:
+		AudioManager.play("sfx_ui_card_open")
+		if AudioManager.has_method("tune_last"):
+			AudioManager.tune_last("UI", 1.0, 0.0)
 
 
 func refresh_card() -> void:
 	if selected and is_instance_valid(selected):
-		select(selected)
+		var hud: Node = _hud()
+		if hud and hud.has_method("show_pet_card"):
+			hud.call("show_pet_card", selected)
 
 
 func pat_selected() -> void:
@@ -127,6 +140,33 @@ func assign_selected(role: String) -> void:
 	if selected:
 		selected.set_role(role)
 		refresh_card()
+
+
+func weights_for(role: String) -> Dictionary:
+	var all: Variant = doc.get("role_weights", {})
+	if all is Dictionary:
+		var row: Variant = (all as Dictionary).get(role, {})
+		if row is Dictionary:
+			return row
+	return {}
+
+
+func cycle_focus() -> void:
+	if pets.is_empty():
+		return
+	_focus_i = (_focus_i + 1) % pets.size()
+	var pet := pets[_focus_i]
+	selected = pet
+	var p1 := get_node_or_null("/root/Phase1")
+	var main: Node = p1.get("host") if p1 else null
+	if main:
+		var look := Vector3(pet.global_position.x, 58.0, pet.global_position.z)
+		main.set("phase1_manual", true)
+		main.set("follow_walker", null)
+		main.set("phase1_from", main.get("phase1_to"))
+		main.set("phase1_to", look)
+		main.set("phase1_t", 0.0)
+	refresh_card()
 
 
 func nearest_other(pet: PetAgent) -> PetAgent:
@@ -190,24 +230,32 @@ func _make_stations() -> void:
 	stations.append(crate)
 	var bowl := FoodBowl.new()
 	parent.add_child(bowl)
-	var bowl_at := Vector3(18, 0, 32)
-	bowl.setup_world("bowl", "bowl", bowl_at, Vector3(bowl_at.x, 0.0, bowl_at.z + 12.0))
-	_mark_bowl(bowl)
+	# Beside plaza WorkOutdoorStove (358, 0, -18) and ShopCrateB (362, 0, 48).
+	var bowl_at := Vector3(348, 0, 4)
+	bowl.setup_world("bowl", "bowl", bowl_at, Vector3(348, 0, 16))
+	var packed := load("res://art/phase1/props/prop_food_bowl.glb") as PackedScene
+	if packed:
+		var art := packed.instantiate() as Node3D
+		art.name = "BowlArt"
+		bowl.add_child(art)
 	stations.append(bowl)
 
 
-func _mark_bowl(bowl: FoodBowl) -> void:
-	var mesh := MeshInstance3D.new()
-	mesh.name = "BowlMark"
-	var box := BoxMesh.new()
-	box.size = Vector3(10, 4, 10)
-	mesh.mesh = box
-	mesh.position = Vector3(0, 2, 0)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.55, 0.32, 0.16)
-	mesh.material_override = mat
-	bowl.add_child(mesh)
+func _expire_reserves() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var limit := cfg_num("reserve_timeout_sec", 30.0)
+	for station in stations:
+		if station.reserved_by == "" or now - station.reserved_since < limit:
+			continue
+		var holder: PetAgent
+		for pet in pets:
+			if pet.data and pet.data.id == station.reserved_by:
+				holder = pet
+				break
+		if holder:
+			holder.on_interrupt(true)
+		else:
+			station.release(station.reserved_by)
 
 
 func _make_pets() -> void:
