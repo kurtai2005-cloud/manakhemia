@@ -1,0 +1,74 @@
+{
+  "satiety_eat_below": 40,
+  "snack_satiety": 14,
+  "meal_satiety": 28,
+  "pat_mood": 8,
+  "personalities": {
+    "diligent": {
+      "start_delay": 0.4,
+      "work_sec": 1.5,
+      "eat_sec": 1.6,
+      "wander_bias": 0.08,
+      "sleep_sec": 1.2
+    },
+    "lazy": {
+      "start_delay": 3.2,
+      "work_sec": 2.8,
+      "eat_sec": 2.2,
+      "wander_bias": 0.62,
+      "sleep_sec": 3.0
+    },
+    "clingy": {
+      "start_delay": 1.0,
+      "work_sec": 1.8,
+      "eat_sec": 1.6,
+      "wander_bias": 0.35,
+      "sleep_sec": 1.6,
+      "near_people": 18
+    }
+  },
+  "pets": [
+    {
+      "id": "guang",
+      "name": "小光",
+      "tint": [1.0, 0.92, 0.55],
+      "traits": ["diligent"],
+      "role": "gardener",
+      "satiety": 78,
+      "mood": 70,
+      "stamina": 84,
+      "parents_ids": [],
+      "age_stage": "幼年",
+      "generation": 1,
+      "lane": -8
+    },
+    {
+      "id": "nuan",
+      "name": "小暖",
+      "tint": [1.0, 0.72, 0.62],
+      "traits": ["lazy"],
+      "role": "cook",
+      "satiety": 22,
+      "mood": 60,
+      "stamina": 58,
+      "parents_ids": [],
+      "age_stage": "幼年",
+      "generation": 1,
+      "lane": 0
+    },
+    {
+      "id": "you",
+      "name": "小悠",
+      "tint": [0.75, 0.88, 1.0],
+      "traits": ["clingy"],
+      "role": "free",
+      "satiety": 66,
+      "mood": 80,
+      "stamina": 72,
+      "parents_ids": [],
+      "age_stage": "幼年",
+      "generation": 1,
+      "lane": 8
+    }
+  ]
+}

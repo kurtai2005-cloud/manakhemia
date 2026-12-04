@@ -64,6 +64,8 @@ func attach(main: Node) -> void:
 	if not actions.is_connected("arrived", _on_arrived):
 		actions.connect("arrived", _on_arrived)
 	_apply_visual()
+	if CommunityManager and CommunityManager.has_method("bind"):
+		CommunityManager.bind(self)
 	if main.has_method("phase1_hold_opening"):
 		main.phase1_hold_opening()
 	var away := OfflineIdleEngine.settle(Sim.state, int(Time.get_unix_time_from_system() * 1000.0))
@@ -85,6 +87,8 @@ func _process(dt: float) -> void:
 	if _patrol_wait > 0.0:
 		return
 	_patrol_wait = randf_range(25.0, 40.0)
+	if CommunityManager and bool(CommunityManager.get("running")):
+		return
 	if actions and actions.has_method("busy") and bool(actions.call("busy")):
 		return
 	if host and (bool(host.get("in_interior")) or str(host.get("_house_leg")) != ""):

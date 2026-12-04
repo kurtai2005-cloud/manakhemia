@@ -3,6 +3,21 @@ extends Node
 ## The pet runs along open paths. Rewards and prop effects start only after arrival.
 
 signal arrived(kind: String)
+signal pet_arrived(id: String, kind: String)
+
+class Runner:
+	var id := ""
+	var body: Node3D
+	var path: PackedVector3Array = PackedVector3Array()
+	var path_i := 0
+	var speed := 40.0
+	var kind := ""
+	var phase := ""
+	var dest := Vector3.ZERO
+	var t := 0.0
+	var run_t := 0.0
+	var run_len := 0.0
+	var run_done := 0.0
 
 var host: Node
 var zones: Node3D
@@ -20,6 +35,7 @@ var _berry: Node3D
 var _bell: Node3D
 var _floaters: Array[Node3D] = []
 var _path: PackedVector3Array = PackedVector3Array()
+var runners: Dictionary = {}
 var _path_i := 0
 var _speed := 40.0
 var _run_t := 0.0
@@ -196,8 +212,99 @@ func _travel(kind: String, dest: Vector3, focus: Vector3, follow: bool) -> void:
 		_maybe_follow()
 
 
+func begin_pet(id: String, body: Node3D, kind: String, dest: Vector3, _focus: Vector3, lane: float, jitter: float) -> void:
+	# Same router as the single pet: _route, NODES, Dijkstra. Lane shifts copies of
+	# the junction points only. NODES itself stays put. Speed stays in the 38–42 / 58–68 bands.
+	var r: Runner = runners.get(id)
+	if r == null:
+		r = Runner.new()
+		runners[id] = r
+	r.id = id
+	r.body = body
+	r.kind = kind
+	r.phase = "run"
+	r.dest = Vector3(dest.x, 0.0, dest.z)
+	r.t = 0.0
+	r.run_t = 0.0
+	r.run_done = 0.0
+	var raw := _route(Vector3(body.global_position.x, 0.0, body.global_position.z), r.dest)
+	r.path = _lane_path(raw, lane)
+	r.path_i = 1 if r.path.size() > 1 else 0
+	r.run_len = _length(r.path)
+	var wobble := fposmod(r.run_len * 0.17 + jitter, 1.0)
+	r.speed = (38.0 + wobble * 4.0) if r.run_len <= 90.0 else (58.0 + wobble * 10.0)
+	print("RUN pet=", id, " kind=", kind, " len=", snappedf(r.run_len, 0.1), " speed=", snappedf(r.speed, 0.1), " lane=", snappedf(lane, 0.1))
+
+
+func cancel_pet(id: String) -> void:
+	var r: Runner = runners.get(id)
+	if r == null:
+		return
+	r.phase = ""
+	r.kind = ""
+	if r.body and is_instance_valid(r.body):
+		r.body.global_position.y = 0.0
+
+
+func _tick_runners(dt: float) -> void:
+	for id in runners.keys():
+		var r: Runner = runners[id]
+		if r == null or r.body == null or not is_instance_valid(r.body) or r.phase != "run":
+			continue
+		if r.path_i >= r.path.size():
+			_finish_pet(r)
+			continue
+		var target := r.path[r.path_i]
+		var pos := Vector3(r.body.global_position.x, 0.0, r.body.global_position.z)
+		var to := target - pos
+		to.y = 0.0
+		var dist := to.length()
+		if dist < 1.4:
+			r.path_i += 1
+			if r.path_i >= r.path.size():
+				_finish_pet(r)
+			continue
+		var dir := to / dist
+		var step := minf(r.speed * dt, dist)
+		r.run_t += dt
+		r.run_done += step
+		var hop := absf(sin(r.run_t * 14.0)) * 1.5
+		var nxt := pos + dir * step
+		r.body.global_position = Vector3(nxt.x, hop, nxt.z)
+		if r.body.has_method("face_dir"):
+			r.body.call("face_dir", dir.x)
+
+
+func _finish_pet(r: Runner) -> void:
+	if r.body and is_instance_valid(r.body):
+		r.body.global_position = Vector3(r.dest.x, 0.0, r.dest.z)
+	var id := r.id
+	var kind := r.kind
+	r.phase = ""
+	r.kind = ""
+	emit_signal("pet_arrived", id, kind)
+
+
+func _lane_path(path: PackedVector3Array, lane: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if absf(lane) < 0.05:
+		return path
+	for i in path.size():
+		var p: Vector3 = path[i]
+		if i > 0 and i < path.size() - 1:
+			var prev: Vector3 = path[i - 1]
+			var dir := p - prev
+			dir.y = 0.0
+			if dir.length() > 0.1:
+				dir = dir.normalized()
+				p += Vector3(-dir.z, 0.0, dir.x) * lane
+		out.append(p)
+	return out
+
+
 func _process(dt: float) -> void:
 	_tick_puffs(dt)
+	_tick_runners(dt)
 	if _kind == "":
 		return
 	var pet := _pet()

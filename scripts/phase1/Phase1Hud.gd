@@ -24,6 +24,8 @@ var name_btn: Button
 var shard_lbl: Label
 var expand_btn: Button
 var leave_btn: Button
+var pet_card: PanelContainer
+var pet_card_body: Label
 var bars: Dictionary = {}
 var collapsed := false
 var zone_buttons: Dictionary = {}
@@ -165,6 +167,7 @@ func build() -> void:
 	root.add_child(emote)
 	_build_drawer()
 	_build_modal()
+	_build_pet_card()
 	_pass_through(root)
 	_pass_through(top)
 	_pass_through(care_row)
@@ -180,7 +183,7 @@ func build() -> void:
 
 
 func blocks_point(pt: Vector2) -> bool:
-	for node in [top, care_row, dock, feed_row, train_row, map_row, drawer, modal, expand_btn, leave_btn]:
+	for node in [top, care_row, dock, feed_row, train_row, map_row, drawer, modal, expand_btn, leave_btn, pet_card]:
 		if node is Control and (node as Control).visible and (node as Control).get_global_rect().has_point(pt):
 			return true
 	return false
@@ -228,9 +231,11 @@ func apply_layout() -> void:
 		shard.custom_minimum_size = Vector2(78, 36)
 	care_row.position = Vector2(safe.position.x, safe.position.y + 44)
 	care_row.size = Vector2(safe.size.x, 22)
+	care_row.visible = false
 	var dock_h := 56.0
 	dock.position = Vector2(safe.position.x, safe.end.y - dock_h)
 	dock.size = Vector2(safe.size.x, dock_h)
+	dock.visible = false
 	for c in dock.get_children():
 		if c is Control:
 			(c as Control).custom_minimum_size = Vector2((safe.size.x - 24.0) / 5.0, 52)
@@ -249,6 +254,9 @@ func apply_layout() -> void:
 		drawer.size = Vector2(safe.size.x - 48, 250)
 	if modal and modal.visible:
 		_fit_modal()
+	if pet_card and pet_card.visible:
+		pet_card.position = Vector2(safe.position.x + 12, safe.end.y - 210)
+		pet_card.size = Vector2(safe.size.x - 24, 196)
 
 
 func refresh() -> void:
@@ -271,6 +279,13 @@ func refresh() -> void:
 	if stage_id != "egg" and (name_zh == "微光蛋" or str(pet.get("species_id", "")) == "egg"):
 		name_zh = "團絨"
 	var name_line := "%s · %s Lv.%d" % [name_zh, stage_zh, int(pet.get("stats", {}).get("lv", 1))]
+	if CommunityManager and bool(CommunityManager.get("running")):
+		name_line = CommunityManager.top_line()
+		name_btn.clip_text = false
+		for extra_name in ["ShardPill", "HideHud", "OpenTools"]:
+			var extra := top_row.get_node_or_null(extra_name) as Control
+			if extra:
+				extra.visible = false
 	if name_btn.text != name_line:
 		name_btn.text = name_line
 	var shards := 0
@@ -297,6 +312,65 @@ func refresh() -> void:
 	for zid in zone_buttons.keys():
 		var b := zone_buttons[zid] as Button
 		b.modulate = Color(1.0, 0.9, 0.62) if zid == zone else Color.WHITE
+
+
+func show_pet_card(pet: PetAgent) -> void:
+	if pet_card == null or pet == null or pet.data == null:
+		return
+	pet_card.visible = true
+	var data := pet.data
+	pet_card_body.text = "%s\n第%d代  %s\n%s\n餓 %d  舒服 %d  累 %d" % [
+		data.pet_name, data.generation, pet.trait_zh(), pet.state_zh(),
+		data.hunger(), data.comfort(), data.tired(),
+	]
+	for role in ["free", "gardener", "cook"]:
+		var btn := pet_card.find_child("Role_" + role, true, false) as Button
+		if btn:
+			btn.modulate = Color(1.0, 0.9, 0.55) if data.role == role else Color.WHITE
+	apply_layout()
+
+
+func _build_pet_card() -> void:
+	pet_card = PanelContainer.new()
+	pet_card.name = "PetCard"
+	pet_card.visible = false
+	pet_card.add_theme_stylebox_override("panel", _pill_style(Color(0.16, 0.1, 0.06, 0.92)))
+	var box := VBoxContainer.new()
+	pet_card.add_child(box)
+	pet_card_body = Label.new()
+	pet_card_body.name = "CardBody"
+	Vc27Fonts.bind(pet_card_body)
+	pet_card_body.add_theme_color_override("font_color", Color("f7ebd2"))
+	box.add_child(pet_card_body)
+	var row := HBoxContainer.new()
+	row.add_child(_btn("CardPat", "摸摸", func():
+		if CommunityManager:
+			CommunityManager.pat_selected()
+	))
+	row.add_child(_btn("CardSnack", "餵零食", func():
+		if CommunityManager:
+			CommunityManager.snack_selected()
+	))
+	box.add_child(row)
+	var roles := HBoxContainer.new()
+	roles.add_child(_role_btn("free", "自由"))
+	roles.add_child(_role_btn("gardener", "園丁"))
+	roles.add_child(_role_btn("cook", "廚師"))
+	var hunter := _btn("Role_hunter", "獵人", func():
+		pass
+	)
+	hunter.disabled = true
+	roles.add_child(hunter)
+	box.add_child(roles)
+	root.add_child(pet_card)
+
+
+func _role_btn(role: String, label: String) -> Button:
+	var btn := _btn("Role_" + role, label, func():
+		if CommunityManager:
+			CommunityManager.assign_selected(role)
+	)
+	return btn
 
 
 func show_toast(text: String) -> void:
