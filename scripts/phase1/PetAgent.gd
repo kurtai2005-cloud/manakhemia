@@ -614,10 +614,8 @@ func _build_ring() -> void:
 	mat.albedo_color = Color(1.0, 0.86, 0.35)
 	ring.material_override = mat
 	add_child(ring)
-	# 團絨 side-idle opaque width 45 px, coat pixel_size 1, live node scale 0.7 → 31.5 wu.
-	# 64×32 at pixel_size 0.42 is 26.88×13.44. scale.z * 2 undoes the oblique squash
-	# so the XZ footprint is a circle, then both axes fit that 31.5 wu body.
-	var ring_fit := 31.5 / (64.0 * 0.42)
+	# 64×64 circle at pixel_size 0.42 is 26.9×26.9 wu. Laid flat at the feet.
+	# scale stays (1, 1, 1). The oblique camera squashes the circle; do not pre-stretch Z.
 	select_ring = Sprite3D.new()
 	select_ring.name = "SelectRing"
 	select_ring.pixel_size = 0.42
@@ -627,7 +625,7 @@ func _build_ring() -> void:
 	select_ring.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	select_ring.rotation_degrees.x = -90.0
 	select_ring.position = Vector3(0, 1.0, 0)
-	select_ring.scale = Vector3(ring_fit, 1.0, ring_fit * 2.0)
+	select_ring.scale = Vector3(1, 1, 1)
 	select_ring.texture = _opt_tex("res://art/phase1/community/select_ring.png")
 	select_ring.visible = false
 	add_child(select_ring)

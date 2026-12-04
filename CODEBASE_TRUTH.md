@@ -17,7 +17,7 @@ Bowl art `prop_food_bowl.glb` sits at Vector3(348, 0, 4). Eat stand is Vector3(3
 Bed stand is bed + (10, 0, 12).
 CarryAnchor.position = (0, 48, 0). CarrySprite.pixel_size = 0.55, BILLBOARD_FIXED_Y, centered.
 Personality display is 勤力 / 懶散 / 黐人.
-Select ring: pixel_size 0.42, X rotation -90, no billboard, Y=1. 團絨 footprint is 31.5 wu (side-idle opaque 45 px × pixel_size 1 × scale 0.7). scale = (1.171875, 1, 2.34375) so the flat 64×32 reads as that circle.
+Select ring: select_ring.png 64×64, pixel_size 0.42, X rotation -90, no billboard, Y=1, scale (1, 1, 1). World size 26.9×26.9 wu at 團絨 feet. Click is footprint radius + 10 wu.
 
 Forbidden for this loop: `Main.gd` `walk_path` as a movement queue (texture path only); `Walker.gd` movement; NavigationRegion3D / NavigationAgent3D / NavigationServer3D; `play_feed` temporary bowls; button-direct care; stove completion using `sfx_feed_meal`.
-Do not wire `sfx_garden_water_loop`, `sfx_pet_pat`, or `sfx_ui_card_open` until Kurt ear-approves the reel.
+Wired sfx: `sfx_garden_water_loop`, `sfx_pet_pat`, `sfx_ui_card_open` at `res://audio/sfx/`.
